@@ -103,7 +103,7 @@ def scores_par_chiffre(M):
 
 precision_m, rappel_m = scores_par_chiffre(M_maison)
 precision_s, rappel_s = scores_par_chiffre(M_sk)
-print("\r\nChiffre | précision maison | rappel maison | précision sklearn | rappel sklearn")
+print("\nChiffre | précision maison | rappel maison | précision sklearn | rappel sklearn")
 for c in range(10):
     print(f"   {c}    |      {precision_m[c]:.1%}      |    {rappel_m[c]:.1%}     |      {precision_s[c]:.1%}       |    {rappel_s[c]:.1%}")
 
@@ -119,3 +119,29 @@ if np.allclose(rappel_m, recall_score(y_test, pred_maison, average=None)):
     print("Oui")
 else:
     print("Non")
+
+
+# AFFICHER LES ERREURS du modèle maison, avec les probabilités
+# Pixels NON standardisés (X_test, valeurs 0 à 16) pour l'affichage
+
+from preparation import X_test
+
+erreurs = np.where(pred_maison != y_test)[0]   # renvoie les indices des images mal classées
+print("\nNombre d'erreurs du modèle maison :", len(erreurs))
+
+fig, axes = plt.subplots(2, 8, figsize=(16, 4.8))
+for ax, i in zip(axes.flat, erreurs):
+    ax.imshow(X_test[i].reshape(8, 8), cmap="gray", vmin=0, vmax=16)   # grille 8x8
+    v, p = y_test[i], pred_maison[i]
+    ax.set_title(f"vrai {v} -> prédit {p}\nP({v})={proba_maison[i, v]:.0%}  P({p})={proba_maison[i, p]:.0%}", fontsize=9)
+    ax.axis("off")
+for ax in list(axes.flat)[len(erreurs):]:   # cases vides s'il y a moins de 16 erreurs
+    ax.axis("off")
+plt.tight_layout()
+plt.savefig("erreurs_maison.png", dpi=120)
+plt.show()
+
+# Images sur lesquelles les deux modèles ne sont pas d'accord
+for i in np.where(pred_maison != pred_sk)[0]:
+    print(f"Image {i} : vrai {y_test[i]}, maison {pred_maison[i]}, sklearn {pred_sk[i]}, "
+          f"proba maison max = {proba_maison[i].max():.0%}")
