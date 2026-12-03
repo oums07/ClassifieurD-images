@@ -86,4 +86,36 @@ for ax in axes:
     ax.set_ylabel("Vrai chiffre")
 plt.tight_layout()
 plt.savefig("matrices_confusion.png", dpi=150)  # image réutilisable sur le poster
-plt.show()
+#plt.show()
+
+
+# SCORES PAR CHIFFRE (hors cours : précision et rappel, lus dans la matrice)
+# précision et "rappel"
+from sklearn.metrics import precision_score, recall_score
+
+
+def scores_par_chiffre(M):
+    bonnes = np.diag(M)
+    nb_predits = M.sum(axis=0)     # somme de chaque colonne = nb d'images prédites c
+    nb_vrais = M.sum(axis=1)       # somme de chaque ligne = nb de vrais c
+    return bonnes / nb_predits, bonnes / nb_vrais
+
+
+precision_m, rappel_m = scores_par_chiffre(M_maison)
+precision_s, rappel_s = scores_par_chiffre(M_sk)
+print("\r\nChiffre | précision maison | rappel maison | précision sklearn | rappel sklearn")
+for c in range(10):
+    print(f"   {c}    |      {precision_m[c]:.1%}      |    {rappel_m[c]:.1%}     |      {precision_s[c]:.1%}       |    {rappel_s[c]:.1%}")
+
+# Vérification avec les fonctions de sklearn
+print("Précisions identiques à sklearn :", end=" ")
+if np.allclose(precision_m, precision_score(y_test, pred_maison, average=None)):
+    print("Oui")
+else:
+    print("Non")
+
+print("Rappels identiques à sklearn :", end=" ")
+if np.allclose(rappel_m, recall_score(y_test, pred_maison, average=None)):
+    print("Oui")
+else:
+    print("Non")
