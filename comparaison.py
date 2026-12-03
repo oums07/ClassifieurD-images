@@ -29,7 +29,61 @@ proba_sk = modele_sk.predict_proba(X_test_std)
 pred_sk = modele_sk.predict(X_test_std)
 
 # Dimensions des différentes prédictions
-#print("Formes :", proba_maison.shape, pred_maison.shape, pred_sk.shape)
+#print("Dimensions :", proba_maison.shape, pred_maison.shape, pred_sk.shape)
 
 nb_desaccords = (pred_maison != pred_sk).sum()
 print("Nombre d'images où les deux modèles diffèrent :", nb_desaccords)
+
+# EXACTITUDE (taux de bonnes prédictions = nombre d'images bien classées / nombre total d'images)
+# (pred == y_test) donne un tableau de True/False de forme (360,) ;
+# "Score" du TD 5 (exercice 2, question 6)
+exactitude_maison = (pred_maison == y_test).mean()  # tableaux de True/False de forme (360,)
+exactitude_sk = (pred_sk == y_test).mean()
+print(f"Exactitude maison  : {exactitude_maison:.2%} ({(pred_maison == y_test).sum()} / {len(y_test)} images)")
+print(f"Exactitude sklearn : {exactitude_sk:.2%} ({(pred_sk == y_test).sum()} / {len(y_test)} images)")
+# 1 image = 1/360 = 0,28 point de pourcentage.
+
+# MATRICE DE CONFUSION (hors cours mais bon repère visuel pour le poster)
+# M[i, j], diagonales = bonnes réponses, hors diagonales = erreurs
+
+import matplotlib.pyplot as plt
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
+
+def matrice_confusion(vrai, pred, nb_classes=10):
+    M = np.zeros((nb_classes, nb_classes), dtype=int)  # tableau 10x10 rempli de 0
+    for v, p in zip(vrai, pred):                        # zip parcourt les deux tableaux en parallèle : (vrai, prédit) image par image
+        M[v, p] += 1                                    # une image de plus dans la case (ligne = vrai, colonne = prédit)
+    return M
+
+
+M_maison = matrice_confusion(y_test, pred_maison)
+M_sk = matrice_confusion(y_test, pred_sk)
+print("\nMatrice de confusion maison (lignes = vrai, colonnes = prédit) :\n", M_maison)
+print("\nMatrice de confusion sklearn :\n", M_sk)
+
+# Vérifications :
+# - notre matrice « à la main » doit être identique à celle calculée par sklearn ;
+# - trace (somme de la diagonale) / somme totale = bonnes réponses / total = exactitude.
+print("\nIdentique à sklearn :", np.array_equal(M_maison, confusion_matrix(y_test, pred_maison)))
+print("Exactitude retrouvée avec la matrice :", np.trace(M_maison) / M_maison.sum())
+
+# Liste des erreurs (cases hors diagonale non nulles), plus lisible que la matrice entière
+for nom, M in [("maison", M_maison), ("sklearn", M_sk)]:
+    print(f"\nErreurs du modèle {nom} :")
+    for i in range(10):
+        for j in range(10):
+            if i != j and M[i, j] > 0:
+                print(f"  vrai {i} prédit {j} : {M[i, j]} image(s)")
+
+# Affichage des deux matrices
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+ConfusionMatrixDisplay(M_maison).plot(ax=axes[0], colorbar=False)
+axes[0].set_title("Modèle maison")
+ConfusionMatrixDisplay(M_sk).plot(ax=axes[1], colorbar=True)
+axes[1].set_title("scikit-learn")
+for ax in axes:
+    ax.set_xlabel("Chiffre prédit")
+    ax.set_ylabel("Vrai chiffre")
+plt.tight_layout()
+plt.savefig("matrices_confusion.png", dpi=150)  # image réutilisable sur le poster
+plt.show()
