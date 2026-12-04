@@ -9,7 +9,6 @@ digits = load_digits()
 X = digits.data
 y = digits.target
 
-
 X_restant, X_test, y_restant, y_test = train_test_split(
     X,
     y,
@@ -17,7 +16,6 @@ X_restant, X_test, y_restant, y_test = train_test_split(
     random_state=42,
     stratify=y
 )
-
 
 X_train, X_val, y_train, y_val = train_test_split(
     X_restant,
@@ -30,7 +28,6 @@ X_train, X_val, y_train, y_val = train_test_split(
 scaler = StandardScaler()
 
 X_train_std = scaler.fit_transform(X_train)
-
 
 X_val_std = scaler.transform(X_val)
 X_test_std = scaler.transform(X_test)
@@ -46,11 +43,8 @@ if __name__ == "__main__":
     print("Validation   :", X_val_std.shape)
     print("Test         :", X_test_std.shape)
 
-
     print("Moyenne du pixel 2 :", X_train_std[:, 2].mean())
     print("Écart-type du pixel 2 :", X_train_std[:, 2].std())
-
-
 
     W, b = initialiser_parametres(
         nb_pixels=X_train_std.shape[1],
@@ -64,20 +58,15 @@ if __name__ == "__main__":
     print("Dimensions des scores :", scores.shape)
     print("Scores de la première image :", scores[0])
 
-
-
     probabilites = softmax(scores)
 
     print("\nDimensions des probabilités :", probabilites.shape)
     print("Probabilités de la première image :", probabilites[0])
     print("Somme :", probabilites[0].sum())
 
-
     perte = calculer_perte(probabilites, y_train)
 
     print("\nPerte initiale :", perte)
-
-
 
     gradient_W, gradient_b = calculer_gradients(
         X_train_std, probabilites, y_train
