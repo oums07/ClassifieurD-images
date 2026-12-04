@@ -1,9 +1,7 @@
-
 from preparation import X_train_std, y_train, X_val_std, y_val
 from modele import entrainer, softmax, calculer_scores, calculer_perte
 
 
-#5
 print("\nComparaison des paramètres sur la validation")
 pas_possibles = [0.1, 0.5, 1, 1.5, 2]
 iterations_possibles = [250, 500, 750, 1000, 3000]

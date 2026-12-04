@@ -27,12 +27,6 @@ X_train, X_val, y_train, y_val = train_test_split(
     stratify=y_restant
 )
 
-print("Entraînement :", X_train.shape, y_train.shape)
-print("Validation   :", X_val.shape, y_val.shape)
-print("Test         :", X_test.shape, y_test.shape)
-
-
-
 scaler = StandardScaler()
 
 X_train_std = scaler.fit_transform(X_train)
@@ -41,66 +35,72 @@ X_train_std = scaler.fit_transform(X_train)
 X_val_std = scaler.transform(X_val)
 X_test_std = scaler.transform(X_test)
 
-print("\nAprès standardisation :")
-print("Entraînement :", X_train_std.shape)
-print("Validation   :", X_val_std.shape)
-print("Test         :", X_test_std.shape)
+
+if __name__ == "__main__":
+    print("Entraînement :", X_train.shape, y_train.shape)
+    print("Validation   :", X_val.shape, y_val.shape)
+    print("Test         :", X_test.shape, y_test.shape)
+
+    print("\nAprès standardisation :")
+    print("Entraînement :", X_train_std.shape)
+    print("Validation   :", X_val_std.shape)
+    print("Test         :", X_test_std.shape)
 
 
-print("Moyenne du pixel 2 :", X_train_std[:, 2].mean())
-print("Écart-type du pixel 2 :", X_train_std[:, 2].std())
-
-
-
-W, b = initialiser_parametres(
-    nb_pixels=X_train_std.shape[1],
-    nb_classes=10
-)
-
-scores = calculer_scores(X_train_std, W, b)
-
-print("\nDimensions des poids :", W.shape)
-print("Dimensions des biais :", b.shape)
-print("Dimensions des scores :", scores.shape)
-print("Scores de la première image :", scores[0])
+    print("Moyenne du pixel 2 :", X_train_std[:, 2].mean())
+    print("Écart-type du pixel 2 :", X_train_std[:, 2].std())
 
 
 
-probabilites = softmax(scores)
+    W, b = initialiser_parametres(
+        nb_pixels=X_train_std.shape[1],
+        nb_classes=10
+    )
 
-print("\nDimensions des probabilités :", probabilites.shape)
-print("Probabilités de la première image :", probabilites[0])
-print("Somme :", probabilites[0].sum())
+    scores = calculer_scores(X_train_std, W, b)
 
-
-perte = calculer_perte(probabilites, y_train)
-
-print("\nPerte initiale :", perte)
-
-
-
-gradient_W, gradient_b = calculer_gradients(
-    X_train_std, probabilites, y_train
-)
-
-print("\nDimensions du gradient des poids :", gradient_W.shape)
-print("Dimensions du gradient des biais :", gradient_b.shape)
+    print("\nDimensions des poids :", W.shape)
+    print("Dimensions des biais :", b.shape)
+    print("Dimensions des scores :", scores.shape)
+    print("Scores de la première image :", scores[0])
 
 
-W, b, pertes = entrainer(
-    X_train_std,
-    y_train,
-    pas=0.1,
-    nb_iterations=1000
-)
+
+    probabilites = softmax(scores)
+
+    print("\nDimensions des probabilités :", probabilites.shape)
+    print("Probabilités de la première image :", probabilites[0])
+    print("Somme :", probabilites[0].sum())
 
 
-probabilites_finales = softmax(
-    calculer_scores(X_train_std, W, b)
-)
+    perte = calculer_perte(probabilites, y_train)
 
-perte_finale = calculer_perte(
-    probabilites_finales, y_train
-)
+    print("\nPerte initiale :", perte)
 
-print("\nPerte finale d'entraînement :", perte_finale)
+
+
+    gradient_W, gradient_b = calculer_gradients(
+        X_train_std, probabilites, y_train
+    )
+
+    print("\nDimensions du gradient des poids :", gradient_W.shape)
+    print("Dimensions du gradient des biais :", gradient_b.shape)
+
+
+    W, b, pertes = entrainer(
+        X_train_std,
+        y_train,
+        pas=0.1,
+        nb_iterations=1000
+    )
+
+
+    probabilites_finales = softmax(
+        calculer_scores(X_train_std, W, b)
+    )
+
+    perte_finale = calculer_perte(
+        probabilites_finales, y_train
+    )
+
+    print("\nPerte finale d'entraînement :", perte_finale)
