@@ -12,7 +12,7 @@ from modele import entrainer, calculer_scores, softmax
 
 # Réglages issus de validation.py et validation_sklearn.py) :
 
-PAS = 1              # pas de la descente de gradient (cours 1, Définition 2.1)
+PAS = 50              # pas de la descente de gradient (cours 1, Définition 2.1)
 NB_ITERATIONS = 1000
 C = 10               # sklearn : C = 1/λ, régularisation ridge (cours 3, 4.1). C grand = régularisation faible
 
@@ -77,9 +77,9 @@ for nom, M in [("maison", M_maison), ("sklearn", M_sk)]:
 
 # Affichage des deux matrices
 fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-ConfusionMatrixDisplay(M_maison).plot(ax=axes[0], colorbar=False)
+ConfusionMatrixDisplay(M_maison).plot(ax=axes[0], colorbar=False, cmap="Greens")
 axes[0].set_title("Modèle maison")
-ConfusionMatrixDisplay(M_sk).plot(ax=axes[1], colorbar=True)
+ConfusionMatrixDisplay(M_sk).plot(ax=axes[1], colorbar=True, cmap="Purples")
 axes[1].set_title("scikit-learn")
 for ax in axes:
     ax.set_xlabel("Chiffre prédit")
@@ -145,3 +145,28 @@ plt.show()
 for i in np.where(pred_maison != pred_sk)[0]:
     print(f"Image {i} : vrai {y_test[i]}, maison {pred_maison[i]}, sklearn {pred_sk[i]}, "
           f"proba maison max = {proba_maison[i].max():.0%}")
+
+# INTERPRÉTATION DES COEFFICIENTS APPRIS
+# W a la forme (64, 10) : la colonne c contient le poids de chaque pixel dans le score du chiffre c
+# rouge = le pixel pousse vers c, bleu = il éloigne de c.
+
+from preparation import X_train
+
+coef_sk = modele_sk.coef_                                   # (10, 64)
+lim = max(np.abs(W).max(), np.abs(coef_sk).max())           # même échelle de couleurs pour les 2 modèles
+
+fig, axes = plt.subplots(2, 10, figsize=(16, 4))
+for c in range(10):
+    for ligne, (poids, nom) in enumerate([(W[:, c], "maison"), (coef_sk[c], "sklearn")]):
+        ax = axes[ligne, c]
+        im = ax.imshow(poids.reshape(8, 8), cmap="RdBu_r", vmin=-lim, vmax=lim)  # 0 = blanc
+        ax.set_title(f"{nom} : {c}", fontsize=9)
+        ax.axis("off")
+fig.colorbar(im, ax=axes, shrink=0.8, label="poids")
+plt.savefig("coefficients.png", dpi=120)
+plt.show()
+
+pixels_constants = X_train.std(axis=0) == 0
+print("\nPixels constants :", pixels_constants.sum(), "| poids maximal sur ces pixels :", np.abs(W[pixels_constants]).max())
+print("Somme des poids d'un pixel sur les 10 chiffres (max) :", np.abs(W.sum(axis=1)).max())
+print("Poids le plus fort en valeur absolue : maison", np.abs(W).max().round(2), "| sklearn", np.abs(coef_sk).max().round(2))

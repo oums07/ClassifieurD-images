@@ -32,21 +32,18 @@ def calculer_perte(probabilites, y):
 def calculer_gradients(X, probabilites, y):
     nb_images = X.shape[0]
 
-    # Construire les bonnes réponses au format one-hot
     Y = np.zeros_like(probabilites)
     Y[np.arange(nb_images), y] = 1
 
-    # Dérivée de la perte de chaque image par rapport aux scores
     ecarts = probabilites - Y
 
-    # Gradients de la perte moyenne
     gradient_W = (X.T @ ecarts) / nb_images
     gradient_b = np.mean(ecarts, axis=0)
 
     return gradient_W, gradient_b
 
 
-def entrainer(X, y, pas=0.1, nb_iterations=1000, afficher=True):
+def entrainer(X, y, pas, nb_iterations, afficher=True):
     W, b = initialiser_parametres(
         nb_pixels=X.shape[1],
         nb_classes=10
