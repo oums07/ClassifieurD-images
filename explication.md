@@ -145,11 +145,13 @@ C’est cette répétition qui permet au modèle d’apprendre à reconnaître l
 
 **Résultats des étapes 4 et 5 :**
 
-Le script entraîne le modèle sur 1077 images, choisit ses paramètres parmi 15 combinaisons évaluées sur 360 images de validation, et garde 360 images de test à part. La standardisation est calculée uniquement sur l'entraînement. Avec un pas de 0,1 et 1000 itérations, la perte d'entraînement descend de 2,3026 à 0,0754.
+Pour l'étape 4, avec le pas par défaut de 0,1 et 1000 itérations, la perte d'entraînement passe d'environ 2,3026 à 0,0754. Cette valeur est calculée sur les images d'entraînement utilisées pour ajuster les poids et les biais.
 
-La grille actuelle teste les pas 0,1, 0,2, 0,5, 1 et 2, avec 1000, 3000 et 5000 itérations. Selon la plus faible perte de validation, le meilleur réglage testé est un pas de 1 et 1000 itérations (perte 0,094773, exactitude 96,39 %). La meilleure exactitude observée est 97,22 %, obtenue avec un pas de 0,1 et 3000 itérations ou un pas de 0,2 et 1000 itérations.
+Pour l'étape 5, nous comparons plusieurs couples de réglages : les pas 0,1, 0,5, 1, 1,5 et 2, et les nombres d'itérations 250, 500, 750, 1000 et 3000. Cela représente 25 entraînements. Chaque modèle est entraîné sur les données d'entraînement, puis évalué sur les données de validation.
 
-La perte indique si le modèle donne une forte probabilité au bon chiffre. L'exactitude indique simplement combien d'images sont bien reconnues. Le meilleur réglage peut donc être différent selon la mesure choisie. Augmenter le pas ou le nombre d'itérations ne garantit pas de reconnaître plus d'images correctement. On choisit le réglage avec les données de validation et on garde les données de test pour la comparaison finale avec scikit-learn.
+Parmi les couples testés, le meilleur selon la plus faible perte de validation est un pas de 1,5 et 750 itérations, avec une perte de 0,094767 et une exactitude de 96,67 %. Il s'agit du meilleur réglage testé, et non d'un optimum garanti parmi toutes les valeurs possibles.
+
+Plusieurs réglages donnent des résultats très proches. Cela signifie que, dans la zone testée, les performances varient peu selon le pas et le nombre d'itérations. Nous retenons le couple ayant la perte de validation la plus faible. Le jeu de test reste à part et servira ensuite à évaluer le modèle final, sans participer au choix des réglages.
 
 
 
