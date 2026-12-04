@@ -57,7 +57,7 @@ for nom, M in [("maison", M_maison), ("sklearn", M_sk)]:
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 5))
 ConfusionMatrixDisplay(M_maison).plot(ax=axes[0], colorbar=True, cmap="Blues")
-axes[0].set_title("Modèle maison")
+axes[0].set_title("Modèle from scratch")
 ConfusionMatrixDisplay(M_sk).plot(ax=axes[1], colorbar=True, cmap="Purples")
 axes[1].set_title("scikit-learn")
 for ax in axes:
